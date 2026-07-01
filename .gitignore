@@ -1,0 +1,35 @@
+# Build results
+bin/
+obj/
+*.dll
+*.exe
+*.pdb
+
+# Visual Studio / VS Code
+.vs/
+.vscode/
+*.sln.DotSettings
+*.user
+
+# NuGet
+packages/
+*.nupkg
+*.snupkg
+
+# Local environment
+.env
+.env.local
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+*.iml
+
+# Temporary files
+*.tmp
+*.swp
+*.swo
+*~
