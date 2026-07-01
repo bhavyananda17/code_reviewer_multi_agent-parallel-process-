@@ -1,5 +1,5 @@
 using System.Text.Json;
-using Microsoft.Extensions.Ai;
+using Microsoft.Extensions.AI;
 
 namespace CodeReviewPipeline;
 
@@ -96,11 +96,11 @@ Do not repeat the raw text of the original reviews — synthesize, don't just co
         // Request structured JSON output
         var options = new ChatOptions
         {
-            ResponseFormat = ChatResponseFormat.ForJsonObject()
+            ResponseFormat = ChatResponseFormat.Json
         };
 
-        var response = await _chatClient.CompleteAsync(messages, options);
-        var responseText = response.Message?.Text ?? "{}";
+        var response = await _chatClient.GetResponseAsync(messages, options);
+        var responseText = response.Messages?.FirstOrDefault()?.Text ?? "{}";
 
         // Parse and return the structured response
         try

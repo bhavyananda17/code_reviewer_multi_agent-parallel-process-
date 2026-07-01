@@ -1,5 +1,4 @@
-using Microsoft.Agents.Abstractions;
-using Microsoft.Extensions.Ai;
+using Microsoft.Extensions.AI;
 
 namespace CodeReviewPipeline;
 
@@ -126,7 +125,8 @@ public class Agent
             new ChatMessage(ChatRole.User, codeText)
         };
 
-        var response = await _chatClient.CompleteAsync(messages);
-        return response.Message?.Text ?? "[No response from reviewer]";
+        var response = await _chatClient.GetResponseAsync(messages);
+        var responseText = response.Messages?.FirstOrDefault()?.Text ?? "[No response from reviewer]";
+        return responseText;
     }
 }

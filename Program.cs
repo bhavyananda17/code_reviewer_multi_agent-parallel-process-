@@ -1,4 +1,4 @@
-﻿using Microsoft.Extensions.Ai;
+﻿using Microsoft.Extensions.AI;
 using CodeReviewPipeline;
 
 // Parse command line arguments
@@ -6,23 +6,23 @@ string? filePath = null;
 string? diffPath = null;
 string model = "gemma2:2b";
 
-var args = Environment.GetCommandLineArgs().Skip(1).ToList();
+var cmdArgs = Environment.GetCommandLineArgs().Skip(1).ToList();
 
-for (int i = 0; i < args.Count; i++)
+for (int i = 0; i < cmdArgs.Count; i++)
 {
-    if (args[i] == "--file" && i + 1 < args.Count)
+    if (cmdArgs[i] == "--file" && i + 1 < cmdArgs.Count)
     {
-        filePath = args[i + 1];
+        filePath = cmdArgs[i + 1];
         i++;
     }
-    else if (args[i] == "--diff" && i + 1 < args.Count)
+    else if (cmdArgs[i] == "--diff" && i + 1 < cmdArgs.Count)
     {
-        diffPath = args[i + 1];
+        diffPath = cmdArgs[i + 1];
         i++;
     }
-    else if (args[i] == "--model" && i + 1 < args.Count)
+    else if (cmdArgs[i] == "--model" && i + 1 < cmdArgs.Count)
     {
-        model = args[i + 1];
+        model = cmdArgs[i + 1];
         i++;
     }
 }
@@ -79,14 +79,14 @@ Console.WriteLine();
 Console.WriteLine("[*] Initializing Ollama client and agents...");
 
 // Create a shared HttpClient for all agents
-using var httpClient = new HttpClient { BaseAddress = new Uri("http://localhost:11434") };
+using var httpClient = new HttpClient();
 
-// Create OllamaChatClient (using the shared HttpClient)
-var chatClient = new OllamaChatClient(httpClient, model);
+// Create OllamaChatClient for Ollama
+var chatClient = new OllamaChatClient(new Uri("http://localhost:11434"), model, httpClient);
 
 // Initialize dispatcher to parse input
 var dispatcher = new Dispatcher();
-CodeInput codeInput;
+CodeInput? codeInput = null;
 
 // Determine input type and parse accordingly
 try
@@ -111,6 +111,12 @@ try
 catch (Exception ex)
 {
     Console.Error.WriteLine($"Error parsing input: {ex.Message}");
+    Environment.Exit(1);
+}
+
+if (codeInput == null)
+{
+    Console.Error.WriteLine("Error: Failed to parse code input.");
     Environment.Exit(1);
 }
 
